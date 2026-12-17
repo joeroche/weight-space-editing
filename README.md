@@ -16,11 +16,12 @@ The [OLMo edit](edits/olmo_compile.py) changed three attention matrices in layer
 
 We resampled source questions together with their orderings. All three intervals include zero. The edits changed behavior, but the accuracy gains remain uncertain.
 
-## Reproduce the two paper figures
+## Check the results and reproduce the figures
 
 Run with Python 3.12 from the repository root.
 
 ```sh
+python verify_results.py
 python -m pip install matplotlib numpy
 python make_figures.py
 ```
