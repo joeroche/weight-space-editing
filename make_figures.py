@@ -101,7 +101,7 @@ def plot_fig1_mc_reversal() -> None:
     ax2.set_ylabel("ARC Test Accuracy (%)")
     ax2.set_xlim(25, 104)
     ax2.set_ylim(52, 98)
-    ax2.set_title("(b) lm_head-Only Edit Gap vs. 4-Pass Mean", fontsize=8.8)
+    ax2.set_title("(b) Output edits and four-pass averaging", fontsize=8.8)
     ax2.grid(True, ls=":", alpha=0.4)
     ax2.legend(loc="center right", bbox_to_anchor=(0.98, 0.34), frameon=True, framealpha=0.92, edgecolor="#e2e8f0", fontsize=6.5)
 
@@ -146,10 +146,10 @@ def plot_fig2_debug_and_weight_edit() -> None:
         arm_order = [
             (("original",), "Original", "#64748b"),
             (("svd_head_debias",), "SVD Head", "#94a3b8"),
-            (("lm_head_adamw",), "lm_head KL", "#7c3aed"),
-            (("astra_mech", "candidate"), "Astra Mech (0-data)", "#0284c7"),
-            (("astra_compile", "astra_smollm"), "Astra Compile", "#0d9488"),
-            (("random_delta:astra_compile", "random_delta:astra_smollm", "random_delta:astra_mech", "random_delta"), "Norm Random Ctrl", "#dc2626"),
+            (("lm_head_adamw",), "Output AdamW", "#7c3aed"),
+            (("astra_mech", "candidate"), "Synthetic probes", "#0284c7"),
+            (("astra_compile", "astra_smollm"), "Rotations", "#0d9488"),
+            (("random_delta:astra_compile", "random_delta:astra_smollm", "random_delta:astra_mech", "random_delta"), "Random control", "#dc2626"),
         ]
         present_arms = [(ks, lbl, c) for ks, lbl, c in arm_order if any(any(k in by_model[m] for k in ks) for m in models_order)]
         x = np.arange(len(models_order))
@@ -166,12 +166,12 @@ def plot_fig2_debug_and_weight_edit() -> None:
                     ax2.text(x[mi] + offset, yv + 0.7, f"{yv:.1f}", ha="center", va="bottom", fontsize=5.6, rotation=35)
         for mi, m in enumerate(models_order):
             if m in mean_ceil:
-                ax2.hlines(mean_ceil[m], x[mi] - 0.43, x[mi] + 0.43, colors="#0f172a", linestyles="--", lw=1.1, label="4-Pass Mean Ceiling" if mi == 0 else None)
+                ax2.hlines(mean_ceil[m], x[mi] - 0.43, x[mi] + 0.43, colors="#0f172a", linestyles="--", lw=1.1, label="4-pass average" if mi == 0 else None)
         ax2.set_xticks(x)
         ax2.set_xticklabels([m.replace("OLMo-2-0425-", "OLMo-").replace("-Instruct", "").replace("SmolLM2-1.7B", "SmolLM2") for m in models_order])
         ax2.set_ylabel("ARC Test Accuracy (%)")
         ax2.set_ylim(48, 86)
-        ax2.set_title("(b) Pure In-Place Weight Edits (1-Pass)", fontsize=8.8)
+        ax2.set_title("(b) Single-pass parameter edits", fontsize=8.8)
         ax2.grid(axis="y", ls=":", alpha=0.4)
         handles, lbls = ax2.get_legend_handles_labels()
         by_lbl = dict(zip(lbls, handles))

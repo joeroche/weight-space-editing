@@ -4,17 +4,15 @@ Can an agent improve multiple-choice accuracy by changing model weights before i
 
 ![A targeted edit fixed 53 answers and broke 44. A random edit to the same matrices flipped none.](figures/outcomes.gif)
 
-The [OLMo edit](edits/olmo_compile.py) changed three attention matrices in layer 13 and the output head. A [random perturbation](results/edit_olmo1b-rlvr1-full.json) of similar size on those same matrices changed no right-or-wrong outcomes.
+The [targeted edit](edits/olmo_compile.py) increased OLMo accuracy from **57.30% to 58.94%**. It modified three attention matrices in layer 13 and the output head. A [random control](results/edit_olmo1b-rlvr1-full.json) of similar magnitude on the same four matrices changed no right-or-wrong outcomes.
 
-## Single-pass accuracy
+## What changed across models?
 
-| Model | Edit | Original | Edited | Paired change, 95% interval (pp) |
-|---|---|---:|---:|---:|
-| OLMo-2 1B RLVR1 | Attention and MLP | 57.30% | 56.93% | −0.36 [−2.97, +2.37] |
-| OLMo-2 1B RLVR1 | Attention and output head | 57.30% | 58.94% | +1.64 [−1.47, +4.74] |
-| SmolLM2 1.7B Instruct | Attention outputs | 64.60% | 65.51% | +0.91 [−0.92, +3.08] |
+![Paired accuracy changes and 95% intervals for OLMo rotation editing (+1.64 points), OLMo synthetic probes (−0.36), and SmolLM2 rotation editing (+0.91). All intervals cross zero.](figures/paired_effects.png)
 
-We resampled source questions together with their orderings. All three intervals include zero. The edits changed behavior, but the accuracy gains remain uncertain.
+Each interval keeps all orderings of a question together during resampling. All three include zero. The changes in individual predictions are clearer than the evidence for a general accuracy gain.
+
+**Where the edits overlap.** Two OLMo programs independently targeted layer 13, attention head 9. The [synthetic probe](edits/olmo_mech.py) also changed a layer 15 MLP. It made five more questions consistent across orderings while losing two correct responses overall. The [SmolLM2 edit](edits/smollm_compile.py) changed only attention outputs in layers 22 and 23.
 
 ## Check the results and reproduce the figures
 
@@ -23,6 +21,7 @@ Run with Python 3.12 from the repository root.
 ```sh
 python verify_results.py
 python -m pip install matplotlib numpy
+python paired_effects.py
 python make_figures.py
 ```
 
