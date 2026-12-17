@@ -1,0 +1,36 @@
+{
+  "scores": {
+    "original": {
+      "correct": 61,
+      "n": 192
+    },
+    "mean": {
+      "correct": 107,
+      "n": 192
+    },
+    "fixed": {
+      "correct": 102,
+      "n": 192
+    },
+    "nohint": {
+      "correct": 107,
+      "n": 192
+    },
+    "optimized_fixed": {
+      "correct": 104,
+      "n": 192
+    },
+    "optimized_nohint": {
+      "correct": 101,
+      "n": 192
+    },
+    "likelihood": {
+      "correct": 175,
+      "n": 192
+    },
+    "likelihood_norm": {
+      "correct": 172,
+      "n": 192
+    }
+  }
+}

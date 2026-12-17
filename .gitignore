@@ -1,0 +1,12 @@
+AGENTS.md
+*.log
+audit/
+runs/
+.env*
+.venv/
+__pycache__/
+.DS_Store
+*.key.json
+questions.json
+training.json
+*.safetensors
