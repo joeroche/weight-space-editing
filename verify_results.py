@@ -4,10 +4,34 @@ from math import isclose
 from pathlib import Path
 
 
+TABLE_ROWS = {
+    "OLMo-2-0425-1B-RLVR1": [
+        ("[OLMo](results/edit_olmo1b-rlvr1-full.json) · unedited", "original"),
+        ("OLMo · rotations", "astra_compile"),
+        ("OLMo · random control for rotations", "random_delta:astra_compile"),
+        ("OLMo · synthetic probes", "astra_mech"),
+        ("OLMo · random control for synthetic probes", "random_delta:astra_mech"),
+    ],
+    "SmolLM2-1.7B-Instruct": [
+        ("[SmolLM2](results/edit_smollm2-17b-fast.json) · unedited", "original"),
+        ("SmolLM2 · rotations", "astra_smollm"),
+        ("SmolLM2 · random control for rotations", "random_delta:astra_smollm"),
+    ],
+}
+
+
 def verify(path):
     result = json.loads(path.read_text())
     arms = result["graded"]
     original = arms["original"]
+    readme = (path.parent.parent / "README.md").read_text().splitlines()
+    for label, key in TABLE_ROWS[result["model"]]:
+        arm = arms[key]
+        counts = "— | —" if key == "original" else f"{arm['rescues']} | {arm['losses']}"
+        consistent = arm["consistency"] * arm["groups"]
+        assert isclose(consistent, round(consistent)), key
+        row = f"| {label} | {counts} | {arm['content_accuracy']:.2%} | {round(consistent)} |"
+        assert readme.count(row) == 1, f"Expected README row: {row}"
     print(result["model"])
     for name, arm in arms.items():
         assert (arm["groups"], arm["rows"]) == (138, 548)
